@@ -1,0 +1,90 @@
+{
+  "name": "domain-email-extractor",
+  "version": "1.1.0",
+  "description": "Desktop app for extracting business emails from domain lists",
+  "author": "Talha Bin Saleh",
+  "private": true,
+  "main": "electron/main.cjs",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev:web": "concurrently \"npm run start --workspace server\" \"npm run dev --workspace client\"",
+    "build": "npm run build --workspace client",
+    "electron:dist": "npm run build && npm run prepare:server && electron-builder --win nsis",
+    "electron:dist:mac": "npm run build && npm run prepare:server && electron-builder --mac dmg --x64",
+    "prepare:server": "cd server && npm install --omit=dev --workspaces=false --no-package-lock",
+    "electron:dist:linux": "npm run build && npm run prepare:server && electron-builder --linux AppImage --x64",
+    "electron:dist:mac:arm64": "npm run build && npm run prepare:server && electron-builder --mac dmg --arm64"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.talha.domainemailextractor",
+    "productName": "Domain Email Extractor",
+    "files": [
+      "client/dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "server",
+        "to": "server",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/playwright/**/*",
+      "**/node_modules/@playwright/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Utility"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
